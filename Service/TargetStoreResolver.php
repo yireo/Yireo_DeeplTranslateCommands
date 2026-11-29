@@ -54,7 +54,7 @@ class TargetStoreResolver
         $sourceLanguage = $this->localeMapper->mapLocaleToDeeplSourceLanguage($sourceLocale);
         $targetLanguage = $this->localeMapper->mapLocaleToDeeplLanguage($targetLocale);
 
-        if ($sourceLocale === $targetLocale || $sourceLanguage === $targetLanguage) {
+        if ($sourceLocale === $targetLocale || $sourceLanguage === explode('-', $targetLanguage)[0]) {
             throw new LocalizedException(__(
                 'Store view "%1" uses the same language as the source content (%2).',
                 $storeCode,
