@@ -5,6 +5,7 @@ namespace Yireo\DeeplTranslateCommands\Test\Integration\Translator;
 
 use Magento\Cms\Api\BlockRepositoryInterface;
 use Magento\Cms\Api\Data\BlockInterfaceFactory;
+use Magento\Cms\Model\Block;
 use Magento\Cms\Model\ResourceModel\Block\CollectionFactory;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Store\Api\StoreRepositoryInterface;
@@ -77,6 +78,106 @@ class CmsBlockTranslatorTest extends TestCase
         $this->assertSame([0], array_map('intval', (array)$sourceBlock->getData('store_id')));
     }
 
+    /**
+     * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
+     * @magentoConfigFixture default/yireo_deepl_translate/cms_block/fields content
+     */
+    public function testNewBlockKeepsSourceTitleWhenOnlyContentIsTranslated(): void
+    {
+        $targetStoreId = $this->getFixtureStoreId();
+        $blockId = $this->createBlock('deepl-content', [0]);
+
+        $translationService = $this->createMock(TranslationService::class);
+        $translationService->expects($this->once())->method('translate')
+            ->with('<p>Hello</p>', 'EN', 'DE', true)
+            ->willReturn('<p>Hallo</p>');
+
+        $this->createTranslator($translationService)
+            ->translate($blockId, $targetStoreId, 'EN', 'DE', false, new BufferedOutput());
+
+        $targetBlock = $this->findBlock('deepl-content', $targetStoreId);
+        $this->assertNotEquals($blockId, (int)$targetBlock->getId());
+        $this->assertSame('Block', $targetBlock->getTitle());
+        $this->assertSame('<p>Hallo</p>', $targetBlock->getContent());
+        $this->assertTrue((bool)$targetBlock->isActive());
+    }
+
+    /**
+     * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
+     * @magentoConfigFixture default/yireo_deepl_translate/cms_block/fields title,content
+     */
+    public function testUpdatesExistingBlockOfTargetStore(): void
+    {
+        $targetStoreId = $this->getFixtureStoreId();
+        $blockId = $this->createBlock('deepl-existing', [0]);
+        $existingBlockId = $this->createBlock('deepl-existing', [$targetStoreId], 'Eigener Titel');
+
+        $translationService = $this->createMock(TranslationService::class);
+        $translationService->expects($this->once())->method('translate')
+            ->with('<p>Hello</p>', 'EN', 'DE', true)
+            ->willReturn('<p>Hallo</p>');
+
+        $output = new BufferedOutput();
+        $this->createTranslator($translationService)
+            ->translate($blockId, $targetStoreId, 'EN', 'DE', false, $output);
+        $this->assertStringContainsString('title: skipped (already translated)', $output->fetch());
+
+        $block = Bootstrap::getObjectManager()->create(BlockRepositoryInterface::class)->getById($existingBlockId);
+        $this->assertSame('Eigener Titel', $block->getTitle());
+        $this->assertSame('<p>Hallo</p>', $block->getContent());
+    }
+
+    /**
+     * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
+     * @magentoConfigFixture default/yireo_deepl_translate/cms_block/fields title,content
+     */
+    public function testDoesNotOverwriteSourceBlockAssignedToTargetStore(): void
+    {
+        $targetStoreId = $this->getFixtureStoreId();
+        $blockId = $this->createBlock('deepl-self', [$targetStoreId]);
+
+        $translationService = $this->createMock(TranslationService::class);
+        $translationService->expects($this->never())->method('translate');
+
+        $this->expectException(LocalizedException::class);
+        $this->expectExceptionMessage('is itself assigned to the target store view');
+        $this->createTranslator($translationService)
+            ->translate($blockId, $targetStoreId, 'EN', 'DE', false, new BufferedOutput());
+    }
+
+    /**
+     * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
+     * @magentoConfigFixture default/yireo_deepl_translate/cms_block/fields title,content
+     */
+    public function testDryRunCreatesNothing(): void
+    {
+        $targetStoreId = $this->getFixtureStoreId();
+        $blockId = $this->createBlock('deepl-dry', [0]);
+
+        $translationService = $this->createMock(TranslationService::class);
+        $translationService->expects($this->never())->method('translate');
+
+        $output = new BufferedOutput();
+        $this->createTranslator($translationService)->translate($blockId, $targetStoreId, 'EN', 'DE', true, $output);
+
+        $this->assertStringContainsString('Total characters: 17', $output->fetch());
+        $this->assertNull($this->findBlock('deepl-dry', $targetStoreId, false));
+    }
+
+    private function findBlock(string $identifier, int $storeId, bool $required = true): ?Block
+    {
+        $collection = Bootstrap::getObjectManager()->create(CollectionFactory::class)->create();
+        $collection->addFieldToFilter('identifier', $identifier);
+        $collection->addStoreFilter($storeId, false);
+        $item = $collection->getFirstItem();
+        if (!$item->getId()) {
+            $this->assertFalse($required, 'Block not found');
+            return null;
+        }
+
+        return Bootstrap::getObjectManager()->create(BlockRepositoryInterface::class)->getById($item->getId());
+    }
+
     private function createTranslator(TranslationService $translationService): CmsBlockTranslator
     {
         return Bootstrap::getObjectManager()->create(
@@ -85,12 +186,12 @@ class CmsBlockTranslatorTest extends TestCase
         );
     }
 
-    private function createBlock(string $identifier, array $storeIds): int
+    private function createBlock(string $identifier, array $storeIds, string $title = 'Block'): int
     {
         $objectManager = Bootstrap::getObjectManager();
         $block = $objectManager->get(BlockInterfaceFactory::class)->create();
         $block->setIdentifier($identifier);
-        $block->setTitle('Block');
+        $block->setTitle($title);
         $block->setContent('<p>Hello</p>');
         $block->setIsActive(true);
         $block->setData('store_id', $storeIds);

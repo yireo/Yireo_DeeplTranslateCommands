@@ -17,6 +17,17 @@ use Yireo\DeeplTranslateCommands\Source\CmsPageFields;
 
 class CmsPageTranslator
 {
+    private const NON_COPYABLE_FIELDS = [
+        'page_id',
+        'row_id',
+        'store_id',
+        'stores',
+        'creation_time',
+        'update_time',
+        'custom_layout_update_xml',
+        'layout_update_xml',
+    ];
+
     public function __construct(
         private readonly PageRepositoryInterface $pageRepository,
         private readonly PageInterfaceFactory $pageFactory,
@@ -98,10 +109,9 @@ class CmsPageTranslator
                 throw new LocalizedException(__('Unable to create CMS page.'));
             }
 
+            $targetPage->setData(array_diff_key($sourcePage->getData(), array_flip(self::NON_COPYABLE_FIELDS)));
             $targetPage->setIdentifier($identifier);
             $targetPage->setStoreId([$targetStoreId]);
-            $targetPage->setIsActive($sourcePage->isActive());
-            $targetPage->setPageLayout($sourcePage->getPageLayout());
         }
 
         foreach ($translations as $field => $translation) {

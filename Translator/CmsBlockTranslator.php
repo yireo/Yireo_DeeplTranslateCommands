@@ -17,6 +17,8 @@ use Yireo\DeeplTranslateCommands\Source\CmsBlockFields;
 
 class CmsBlockTranslator
 {
+    private const NON_COPYABLE_FIELDS = ['block_id', 'row_id', 'store_id', 'stores', 'creation_time', 'update_time'];
+
     public function __construct(
         private readonly BlockRepositoryInterface $blockRepository,
         private readonly BlockInterfaceFactory $blockFactory,
@@ -98,9 +100,9 @@ class CmsBlockTranslator
                 throw new LocalizedException(__('Unable to create CMS block.'));
             }
 
+            $targetBlock->setData(array_diff_key($sourceBlock->getData(), array_flip(self::NON_COPYABLE_FIELDS)));
             $targetBlock->setIdentifier($identifier);
             $targetBlock->setStoreId([$targetStoreId]);
-            $targetBlock->setIsActive($sourceBlock->isActive());
         }
 
         foreach ($translations as $field => $translation) {
