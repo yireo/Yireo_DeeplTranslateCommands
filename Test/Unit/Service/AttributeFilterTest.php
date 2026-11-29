@@ -5,6 +5,8 @@ namespace Yireo\DeeplTranslateCommands\Test\Unit\Service;
 
 use Magento\Catalog\Model\ResourceModel\Eav\Attribute;
 use Magento\Eav\Model\Config as EavConfig;
+use Magento\Eav\Model\Entity\Attribute as EavAttribute;
+use Magento\Eav\Model\Entity\Type;
 use Magento\Eav\Model\Entity\Attribute\ScopedAttributeInterface;
 use PHPUnit\Framework\TestCase;
 use Yireo\DeeplTranslateCommands\Service\AttributeFilter;
@@ -50,6 +52,46 @@ class AttributeFilterTest extends TestCase
         $this->assertTrue($filter->isHtml($this->createAttribute('description', input: 'textarea', wysiwyg: true)));
         $this->assertFalse($filter->isHtml($this->createAttribute('meta_description', input: 'textarea')));
         $this->assertFalse($filter->isHtml($this->createAttribute('name', wysiwyg: true)));
+        $this->assertTrue($filter->isHtml($this->createAttribute('short_description', input: 'textarea', htmlAllowed: true)));
+    }
+
+    public function testGetAllowedAttributesOnlyReturnsAllowedCatalogAttributes(): void
+    {
+        $filter = new AttributeFilter($this->createEavConfig([
+            $this->createAttribute('name'),
+            $this->createAttribute('sku'),
+            $this->createAttribute('color', input: 'select'),
+            $this->createMock(EavAttribute::class),
+            $this->createAttribute('description', input: 'textarea', wysiwyg: true),
+        ]));
+
+        $this->assertSame(['name', 'description'], array_keys($filter->getAllowedAttributes('catalog_product')));
+    }
+
+    public function testFilterKeepsConfiguredOrderAndHtmlFlag(): void
+    {
+        $filter = new AttributeFilter($this->createEavConfig([
+            $this->createAttribute('name'),
+            $this->createAttribute('sku'),
+            $this->createAttribute('description', input: 'textarea', wysiwyg: true),
+        ]));
+
+        $this->assertSame(
+            ['description' => true, 'name' => false],
+            $filter->filter('catalog_product', ['description', 'sku', 'unknown', 'name'])
+        );
+    }
+
+    private function createEavConfig(array $attributes): EavConfig
+    {
+        $entityType = $this->createMock(Type::class);
+        $entityType->method('getEntityTypeId')->willReturn(4);
+
+        $eavConfig = $this->createMock(EavConfig::class);
+        $eavConfig->method('getEntityType')->with('catalog_product')->willReturn($entityType);
+        $eavConfig->method('getEntityAttributes')->with(4)->willReturn($attributes);
+
+        return $eavConfig;
     }
 
     private function createFilter(): AttributeFilter
@@ -63,7 +105,8 @@ class AttributeFilterTest extends TestCase
         int $scope = ScopedAttributeInterface::SCOPE_STORE,
         string $backendType = 'varchar',
         bool $visible = true,
-        bool $wysiwyg = false
+        bool $wysiwyg = false,
+        bool $htmlAllowed = false
     ): Attribute {
         $attribute = $this->getMockBuilder(Attribute::class)
             ->disableOriginalConstructor()
@@ -83,7 +126,7 @@ class AttributeFilterTest extends TestCase
         $attribute->method('getBackendType')->willReturn($backendType);
         $attribute->method('getIsVisible')->willReturn($visible);
         $attribute->method('getIsWysiwygEnabled')->willReturn($wysiwyg);
-        $attribute->method('getIsHtmlAllowedOnFront')->willReturn(false);
+        $attribute->method('getIsHtmlAllowedOnFront')->willReturn($htmlAllowed);
 
         return $attribute;
     }

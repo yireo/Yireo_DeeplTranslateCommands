@@ -5,6 +5,8 @@ namespace Yireo\DeeplTranslateCommands\Test\Integration\Translator;
 
 use Magento\Catalog\Api\Data\ProductInterface;
 use Magento\Catalog\Api\ProductRepositoryInterface;
+use Magento\Catalog\Model\Product\Action as ProductAction;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Eav\Model\Config as EavConfig;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\EntityManager\MetadataPool;
@@ -51,6 +53,81 @@ class ProductTranslatorTest extends TestCase
     }
 
     /**
+     * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
+     * @magentoDataFixture Magento/Catalog/_files/product_simple.php
+     * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name,description
+     */
+    public function testDryRunDoesNotTranslateOrSave(): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $storeId = $this->getFixtureStoreId();
+        $product = $objectManager->get(ProductRepositoryInterface::class)->get('simple');
+
+        $translationService = $this->createMock(TranslationService::class);
+        $translationService->expects($this->never())->method('translate');
+
+        $output = new BufferedOutput();
+        $this->createTranslator($translationService)
+            ->translate((int)$product->getId(), $storeId, 'EN', 'DE', true, $output);
+
+        $display = $output->fetch();
+        $this->assertStringContainsString('[DRY RUN] Would translate: Translating product "Simple Product"', $display);
+        $this->assertStringContainsString('name: 14 chars', $display);
+        $this->assertSame([], $this->getStoreAttributeCodes((int)$product->getData($this->getLinkField()), $storeId));
+    }
+
+    /**
+     * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
+     * @magentoDataFixture Magento/Catalog/_files/product_simple.php
+     * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name,description
+     */
+    public function testSkipsTranslatedAttributesUnlessForced(): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $storeId = $this->getFixtureStoreId();
+        $productId = (int)$objectManager->get(ProductRepositoryInterface::class)->get('simple')->getId();
+        $objectManager->get(ProductAction::class)->updateAttributes([$productId], ['name' => 'Bestehend'], $storeId);
+
+        $translationService = $this->createMock(TranslationService::class);
+        $translationService->expects($this->once())->method('translate')
+            ->with('Description with <b>html tag</b>', 'EN', 'DE', true)
+            ->willReturn('Beschreibung mit <b>HTML-Tag</b>');
+
+        $output = new BufferedOutput();
+        $this->createTranslator($translationService)->translate($productId, $storeId, 'EN', 'DE', false, $output);
+        $this->assertStringContainsString('name: skipped (already translated)', $output->fetch());
+
+        $storeProduct = $objectManager->create(ProductRepositoryInterface::class)->getById($productId, false, $storeId);
+        $this->assertSame('Bestehend', $storeProduct->getName());
+        $this->assertSame('Beschreibung mit <b>HTML-Tag</b>', $storeProduct->getDescription());
+
+        $translationService = $this->createMock(TranslationService::class);
+        $translationService->expects($this->exactly(2))->method('translate')
+            ->willReturnCallback(fn(string $text) => 'DE ' . $text);
+
+        $this->createTranslator($translationService)
+            ->translate($productId, $storeId, 'EN', 'DE', false, new BufferedOutput(), true);
+
+        $storeProduct = $objectManager->create(ProductRepositoryInterface::class)->getById($productId, false, $storeId);
+        $this->assertSame('DE Simple Product', $storeProduct->getName());
+    }
+
+    /**
+     * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
+     * @magentoConfigFixture default/yireo_deepl_translate/product/attributes sku,url_key
+     */
+    public function testRejectsConfigurationWithoutTranslatableAttributes(): void
+    {
+        $translationService = $this->createMock(TranslationService::class);
+        $translationService->expects($this->never())->method('translate');
+
+        $this->expectException(LocalizedException::class);
+        $this->expectExceptionMessage('No translatable product attributes');
+        $this->createTranslator($translationService)
+            ->translate(1, $this->getFixtureStoreId(), 'EN', 'DE', false, new BufferedOutput());
+    }
+
+    /**
      * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name
      */
     public function testRejectsAdminStore(): void
@@ -82,6 +159,19 @@ class ProductTranslatorTest extends TestCase
 
         $this->expectExceptionMessage('multiple store views');
         $translator->translate(1, 1, 'EN', 'DE', false, new BufferedOutput());
+    }
+
+    private function createTranslator(TranslationService $translationService): ProductTranslator
+    {
+        return Bootstrap::getObjectManager()->create(
+            ProductTranslator::class,
+            ['translationService' => $translationService]
+        );
+    }
+
+    private function getFixtureStoreId(): int
+    {
+        return (int)Bootstrap::getObjectManager()->get(StoreRepositoryInterface::class)->get('fixturestore')->getId();
     }
 
     private function getStoreAttributeCodes(int $linkId, int $storeId): array

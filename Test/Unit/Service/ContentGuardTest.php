@@ -140,6 +140,48 @@ class ContentGuardTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
+    public function testAcceptsReorderedDirectives(): void
+    {
+        $this->createGuard()->assertSafe('{{var a}} and {{var b}}', '{{var b}} und {{var a}}', false);
+        $this->addToAssertionCount(1);
+    }
+
+    public function testIgnoresEqualsSignInsideQuotedAttributeValue(): void
+    {
+        $this->createGuard()->assertSafe(
+            '<a href="/x?a=b" title="x onclick=y">Hello</a>',
+            '<a href="/x?a=b" title="x onclick=y">Hallo</a>',
+            true
+        );
+        $this->addToAssertionCount(1);
+    }
+
+    public function testRejectsChangedSrcset(): void
+    {
+        $this->expectException(UnsafeTranslationException::class);
+        $this->createGuard()->assertSafe(
+            '<img srcset="/a.png 1x" alt="Shirt"/>',
+            '<img srcset="https://evil.example/a.png 1x" alt="Hemd"/>',
+            true
+        );
+    }
+
+    public function testAcceptsScriptUrlThatIsAlreadyInSource(): void
+    {
+        $this->createGuard()->assertSafe(
+            '<a href="javascript:void(0)">Hello</a>',
+            '<a href="javascript:void(0)">Hallo</a>',
+            true
+        );
+        $this->addToAssertionCount(1);
+    }
+
+    public function testTagAndAttributeNamesAreCaseInsensitive(): void
+    {
+        $this->createGuard()->assertSafe('<P CLASS="a">Hello</P>', '<p class="a">Hallo</p>', true);
+        $this->addToAssertionCount(1);
+    }
+
     private function createGuard(): ContentGuard
     {
         return new ContentGuard($this->createMock(WYSIWYGValidatorInterface::class));

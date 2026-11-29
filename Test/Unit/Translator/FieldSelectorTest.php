@@ -60,6 +60,47 @@ class FieldSelectorTest extends TestCase
         $this->assertStringContainsString('options: skipped (not a string)', $output->fetch());
     }
 
+    public function testTargetWithWhitespaceOrNonScalarValueIsUntranslated(): void
+    {
+        $selected = (new FieldSelector(new OutputSanitizer()))->select(
+            ['name' => false, 'description' => true],
+            new DataObject(['name' => 'Shirt', 'description' => 'Nice']),
+            new DataObject(['name' => " \n", 'description' => ['a']]),
+            false,
+            new BufferedOutput()
+        );
+
+        $this->assertSame(['name' => false, 'description' => true], $selected);
+    }
+
+    public function testTargetEqualToSourceIsSelected(): void
+    {
+        $selected = (new FieldSelector(new OutputSanitizer()))->select(
+            ['name' => false],
+            new DataObject(['name' => 'Shirt']),
+            new DataObject(['name' => ' Shirt ']),
+            false,
+            new BufferedOutput()
+        );
+
+        $this->assertSame(['name' => false], $selected);
+    }
+
+    public function testNullSourceIsSkippedSilently(): void
+    {
+        $output = new BufferedOutput();
+        $selected = (new FieldSelector(new OutputSanitizer()))->select(
+            ['meta_title' => false],
+            new DataObject(['meta_title' => null]),
+            null,
+            false,
+            $output
+        );
+
+        $this->assertSame([], $selected);
+        $this->assertSame('', $output->fetch());
+    }
+
     public function testReportDryRun(): void
     {
         $output = new BufferedOutput();

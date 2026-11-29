@@ -4,7 +4,9 @@ declare(strict_types=1);
 namespace Yireo\DeeplTranslateCommands\Test\Unit\Service;
 
 use DeepL\DeepLClient;
+use DeepL\DeepLException;
 use DeepL\TextResult;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Validator\HTML\WYSIWYGValidatorInterface;
 use PHPUnit\Framework\TestCase;
 use Yireo\DeeplTranslateCommands\Exception\CharacterLimitReachedException;
@@ -73,6 +75,69 @@ class TranslationServiceTest extends TestCase
         $client->expects($this->never())->method('translateText');
 
         $this->assertSame('', $this->createService($client)->translate(" \n", 'EN', 'DE', false));
+    }
+
+    public function testWrapsDeeplException(): void
+    {
+        $client = $this->createMock(DeepLClient::class);
+        $client->method('translateText')->willThrowException(new DeepLException('Quota exceeded'));
+
+        $this->expectException(LocalizedException::class);
+        $this->expectExceptionMessage('DeepL translation failed: Quota exceeded');
+        $this->createService($client)->translate('Shirt', 'EN', 'DE', false);
+    }
+
+    public function testClientIsCreatedOnceAndOnlyWhenNeeded(): void
+    {
+        $client = $this->createMock(DeepLClient::class);
+        $client->method('translateText')->willReturn(new TextResult('Hemd', 'en', 5));
+
+        $factory = $this->createMock(DeeplClientFactory::class);
+        $factory->expects($this->once())->method('create')->willReturn($client);
+
+        $service = new TranslationService($factory, new ContentGuard($this->createMock(WYSIWYGValidatorInterface::class)));
+        $service->translate('', 'EN', 'DE', false);
+        $service->translate('Shirt', 'EN', 'DE', false);
+        $service->translate('Shirt', 'EN', 'DE', false);
+    }
+
+    public function testSetCharacterLimitResetsCounter(): void
+    {
+        $client = $this->createMock(DeepLClient::class);
+        $client->method('translateText')->willReturn(new TextResult('Hemd', 'en', 5));
+
+        $service = $this->createService($client);
+        $service->translate('Shirt', 'EN', 'DE', false);
+        $this->assertSame(5, $service->getCharactersSent());
+
+        $service->setCharacterLimit(5);
+        $this->assertSame(0, $service->getCharactersSent());
+        $service->translate('Shirt', 'EN', 'DE', false);
+        $this->assertSame(5, $service->getCharactersSent());
+    }
+
+    public function testZeroOrNegativeCharacterLimitMeansNoLimit(): void
+    {
+        $client = $this->createMock(DeepLClient::class);
+        $client->expects($this->exactly(2))->method('translateText')->willReturn(new TextResult('Hemd', 'en', 5));
+
+        $service = $this->createService($client);
+        $service->setCharacterLimit(-10);
+        $service->translate('Shirt', 'EN', 'DE', false);
+        $service->setCharacterLimit(0);
+        $service->translate(str_repeat('a', 1000), 'EN', 'DE', false);
+        $this->assertSame(1000, $service->getCharactersSent());
+    }
+
+    public function testCountsMultibyteCharacters(): void
+    {
+        $client = $this->createMock(DeepLClient::class);
+        $client->method('translateText')->willReturn(new TextResult('Green', 'de', 4));
+
+        $service = $this->createService($client);
+        $service->setCharacterLimit(4);
+        $service->translate('Grün', 'DE', 'EN-US', false);
+        $this->assertSame(4, $service->getCharactersSent());
     }
 
     private function createService(DeepLClient $client): TranslationService
