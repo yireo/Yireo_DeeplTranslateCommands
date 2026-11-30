@@ -99,7 +99,7 @@ class ProductTranslatorTest extends TestCase
 
         $storeProduct = $objectManager->create(ProductRepositoryInterface::class)->getById($productId, false, $storeId);
         $this->assertSame('Bestehend', $storeProduct->getName());
-        $this->assertSame('Beschreibung mit <b>HTML-Tag</b>', $storeProduct->getDescription());
+        $this->assertSame('Beschreibung mit <b>HTML-Tag</b>', $storeProduct->getData('description'));
 
         $translationService = $this->createMock(TranslationService::class);
         $translationService->expects($this->exactly(2))->method('translate')

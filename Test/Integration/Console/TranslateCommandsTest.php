@@ -5,8 +5,8 @@ namespace Yireo\DeeplTranslateCommands\Test\Integration\Console;
 
 use DeepL\DeepLClient;
 use DeepL\TextResult;
-use Magento\Catalog\Api\Data\ProductInterface;
 use Magento\Catalog\Api\ProductRepositoryInterface;
+use Magento\Catalog\Model\Product;
 use Magento\Cms\Api\BlockRepositoryInterface;
 use Magento\Cms\Api\Data\BlockInterfaceFactory;
 use Magento\Cms\Api\Data\PageInterfaceFactory;
@@ -134,7 +134,7 @@ class TranslateCommandsTest extends TestCase
 
         $storeProduct = $this->getStoreProduct();
         $this->assertSame('Einfaches Produkt', $storeProduct->getName());
-        $this->assertSame('Beschreibung mit <b>HTML-Tag</b>', $storeProduct->getDescription());
+        $this->assertSame('Beschreibung mit <b>HTML-Tag</b>', $storeProduct->getData('description'));
     }
 
     /**
@@ -261,11 +261,14 @@ class TranslateCommandsTest extends TestCase
         return (int)Bootstrap::getObjectManager()->get(ProductRepositoryInterface::class)->get('simple')->getId();
     }
 
-    private function getStoreProduct(): ProductInterface
+    private function getStoreProduct(): Product
     {
         $objectManager = Bootstrap::getObjectManager();
         $storeId = (int)$objectManager->get(StoreRepositoryInterface::class)->get('fixturestore')->getId();
 
-        return $objectManager->create(ProductRepositoryInterface::class)->get('simple', false, $storeId, true);
+        $product = $objectManager->create(ProductRepositoryInterface::class)->get('simple', false, $storeId, true);
+        $this->assertInstanceOf(Product::class, $product);
+
+        return $product;
     }
 }

@@ -16,6 +16,7 @@ use Magento\Store\Api\StoreRepositoryInterface;
 use Magento\Store\Model\Store;
 use Magento\Store\Model\StoreManagerInterface;
 use Magento\TestFramework\Helper\Bootstrap;
+use Magento\TestFramework\ObjectManager;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Yireo\DeeplTranslateCommands\Service\TranslationService;
@@ -31,7 +32,7 @@ class CategoryTranslatorTest extends TestCase
 
     protected function tearDown(): void
     {
-        Bootstrap::getObjectManager()->removeSharedInstance(CategoryRepository::class);
+        $this->removeSharedCategoryRepository();
     }
 
     /**
@@ -167,12 +168,19 @@ class CategoryTranslatorTest extends TestCase
     private function createTranslator(TranslationService $translationService): CategoryTranslator
     {
         $objectManager = Bootstrap::getObjectManager();
-        $objectManager->removeSharedInstance(CategoryRepository::class);
+        $this->removeSharedCategoryRepository();
 
         return $objectManager->create(CategoryTranslator::class, [
             'translationService' => $translationService,
             'categoryRepository' => $objectManager->create(CategoryRepositoryInterface::class),
         ]);
+    }
+
+    private function removeSharedCategoryRepository(): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
+        $this->assertInstanceOf(ObjectManager::class, $objectManager);
+        $objectManager->removeSharedInstance(CategoryRepository::class);
     }
 
     private function loadCategory(int $storeId): Category
