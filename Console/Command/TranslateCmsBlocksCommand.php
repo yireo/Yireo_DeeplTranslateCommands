@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Yireo\DeeplTranslateCommands\Console\Command;
 
+use Magento\Cms\Api\Data\BlockInterface;
 use Magento\Cms\Model\ResourceModel\Block\CollectionFactory as BlockCollectionFactory;
 use Magento\Framework\App\State;
 use Magento\Store\Model\Store;
@@ -45,8 +46,9 @@ class TranslateCmsBlocksCommand extends AbstractTranslateAllCommand
     {
         $collection = $this->collectionFactory->create();
         $collection->addStoreFilter(Store::DEFAULT_STORE_ID);
+        $collection->addFieldToSelect(BlockInterface::BLOCK_ID);
 
-        return $collection->getAllIds();
+        return $collection->getColumnValues(BlockInterface::BLOCK_ID);
     }
 
     protected function translateEntity(

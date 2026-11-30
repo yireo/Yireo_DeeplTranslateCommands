@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Yireo\DeeplTranslateCommands\Console\Command;
 
+use Magento\Cms\Api\Data\PageInterface;
 use Magento\Cms\Model\ResourceModel\Page\CollectionFactory as PageCollectionFactory;
 use Magento\Framework\App\State;
 use Magento\Store\Model\Store;
@@ -45,8 +46,9 @@ class TranslateCmsPagesCommand extends AbstractTranslateAllCommand
     {
         $collection = $this->collectionFactory->create();
         $collection->addStoreFilter(Store::DEFAULT_STORE_ID);
+        $collection->addFieldToSelect(PageInterface::PAGE_ID);
 
-        return $collection->getAllIds();
+        return $collection->getColumnValues(PageInterface::PAGE_ID);
     }
 
     protected function translateEntity(

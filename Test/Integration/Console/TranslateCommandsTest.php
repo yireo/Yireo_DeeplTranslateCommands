@@ -31,6 +31,7 @@ use Yireo\DeeplTranslateCommands\Translator\ProductTranslator;
 
 /**
  * @magentoAppArea adminhtml
+ * @magentoDbIsolation disabled
  */
 class TranslateCommandsTest extends TestCase
 {
@@ -178,7 +179,6 @@ class TranslateCommandsTest extends TestCase
     }
 
     /**
-     * @magentoDbIsolation enabled
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      */
     public function testCmsCommandsOnlyPickAllStoreViewsItems(): void
@@ -188,13 +188,38 @@ class TranslateCommandsTest extends TestCase
 
         $pageIds = [];
         $blockIds = [];
+        try {
+            $this->assertOnlyAllStoreViewsItemsAreListed($storeId, $pageIds, $blockIds);
+        } finally {
+            foreach ($pageIds as $pageId) {
+                $objectManager->get(PageRepositoryInterface::class)->deleteById($pageId);
+            }
+            foreach ($blockIds as $blockId) {
+                $objectManager->get(BlockRepositoryInterface::class)->deleteById($blockId);
+            }
+        }
+    }
+
+    private function assertOnlyAllStoreViewsItemsAreListed(int $storeId, array &$pageIds, array &$blockIds): void
+    {
+        $objectManager = Bootstrap::getObjectManager();
         foreach ([0, $storeId] as $pageStoreId) {
             $page = $objectManager->get(PageInterfaceFactory::class)->create();
-            $page->setData(['identifier' => 'deepl-list', 'title' => 'Page', 'is_active' => 1, 'store_id' => [$pageStoreId]]);
+            $page->setData([
+                'identifier' => 'deepl-list-' . $pageStoreId,
+                'title' => 'Page',
+                'is_active' => 1,
+                'store_id' => [$pageStoreId],
+            ]);
             $pageIds[] = (int)$objectManager->get(PageRepositoryInterface::class)->save($page)->getId();
 
             $block = $objectManager->get(BlockInterfaceFactory::class)->create();
-            $block->setData(['identifier' => 'deepl-list', 'title' => 'Block', 'is_active' => 1, 'store_id' => [$pageStoreId]]);
+            $block->setData([
+                'identifier' => 'deepl-list',
+                'title' => 'Block',
+                'is_active' => 1,
+                'store_id' => [$pageStoreId],
+            ]);
             $blockIds[] = (int)$objectManager->get(BlockRepositoryInterface::class)->save($block)->getId();
         }
 
@@ -214,7 +239,10 @@ class TranslateCommandsTest extends TestCase
         $factory->method('create')->willReturn($client);
 
         $translationService = $objectManager->create(TranslationService::class, ['deeplClientFactory' => $factory]);
-        $productTranslator = $objectManager->create(ProductTranslator::class, ['translationService' => $translationService]);
+        $productTranslator = $objectManager->create(
+            ProductTranslator::class,
+            ['translationService' => $translationService]
+        );
 
         return new CommandTester(
             $objectManager->create(TranslateProductCommand::class, ['productTranslator' => $productTranslator])
