@@ -9,6 +9,8 @@ use Magento\Cms\Model\Page;
 use Magento\Cms\Model\ResourceModel\Page\CollectionFactory as PageCollectionFactory;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Store\Model\Store;
+use Magento\UrlRewrite\Model\UrlFinderInterface;
+use Magento\UrlRewrite\Service\V1\Data\UrlRewrite;
 use Symfony\Component\Console\Output\OutputInterface;
 use Yireo\DeeplTranslateCommands\Config\Config;
 use Yireo\DeeplTranslateCommands\Console\OutputSanitizer;
@@ -37,6 +39,7 @@ class CmsPageTranslator
         private readonly TranslationService $translationService,
         private readonly Config $config,
         private readonly OutputSanitizer $outputSanitizer,
+        private readonly UrlFinderInterface $urlFinder,
     ) {
     }
 
@@ -77,6 +80,8 @@ class CmsPageTranslator
         $existingPage = $this->findExistingPage($identifier, $targetStoreId);
         if ($existingPage !== null) {
             $this->assertSafeTarget($existingPage, $pageId);
+        } else {
+            $this->assertUrlIsAvailable($identifier, $targetStoreId);
         }
 
         $fields = $this->fieldSelector->select($fields, $sourcePage, $existingPage, $force, $output);
@@ -142,6 +147,27 @@ class CmsPageTranslator
                 $existingPage->getId()
             ));
         }
+    }
+
+    private function assertUrlIsAvailable(string $identifier, int $storeId): void
+    {
+        $urlRewrite = $this->urlFinder->findOneByData([
+            UrlRewrite::REQUEST_PATH => $identifier,
+            UrlRewrite::STORE_ID => $storeId,
+        ]);
+
+        if ($urlRewrite === null) {
+            return;
+        }
+
+        throw new LocalizedException(__(
+            'The URL "%1" is already in use in store %2 (%3 %4), so a translated CMS page can not be saved. '
+            . 'If the source page is assigned to All Store Views, assign it to specific store views instead.',
+            $identifier,
+            $storeId,
+            $urlRewrite->getEntityType(),
+            $urlRewrite->getEntityId()
+        ));
     }
 
     private function findExistingPage(string $identifier, int $storeId): ?Page

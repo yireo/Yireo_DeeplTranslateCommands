@@ -28,7 +28,7 @@ class CmsPageTranslatorTest extends TestCase
     public function testCreatesSeparatePageWithAllSourceFields(): void
     {
         $targetStoreId = $this->getFixtureStoreId();
-        $pageId = $this->createPage('deepl-page', [0]);
+        $pageId = $this->createPage('deepl-page', [1]);
 
         $translationService = $this->createMock(TranslationService::class);
         $translationService->expects($this->exactly(2))->method('translate')
@@ -54,7 +54,20 @@ class CmsPageTranslatorTest extends TestCase
         $sourcePage = $this->loadPage($pageId);
         $this->assertSame('Page', $sourcePage->getTitle());
         $this->assertSame('<p>Hello</p>', $sourcePage->getContent());
-        $this->assertSame([0], array_map('intval', (array)$sourcePage->getData('store_id')));
+        $this->assertSame([1], array_map('intval', (array)$sourcePage->getData('store_id')));
+    }
+
+    /**
+     * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
+     * @magentoConfigFixture default/yireo_deepl_translate/cms_page/fields title,content
+     */
+    public function testRefusesSourcePageOfAllStoreViewsBeforeTranslating(): void
+    {
+        $targetStoreId = $this->getFixtureStoreId();
+        $pageId = $this->createPage('deepl-all', [0]);
+
+        $this->assertTranslationRefused($pageId, $targetStoreId, 'The URL "deepl-all" is already in use');
+        $this->assertSame([$pageId], $this->getPageIds('deepl-all'));
     }
 
     /**
@@ -64,7 +77,7 @@ class CmsPageTranslatorTest extends TestCase
     public function testUpdatesOnlyTranslatedFieldsOfExistingStorePage(): void
     {
         $targetStoreId = $this->getFixtureStoreId();
-        $pageId = $this->createPage('deepl-update', [0]);
+        $pageId = $this->createPage('deepl-update', [1]);
         $existingPageId = $this->createPage('deepl-update', [$targetStoreId], [
             'title' => 'Page',
             'content' => '<p>Alt</p>',
@@ -89,13 +102,16 @@ class CmsPageTranslatorTest extends TestCase
 
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
+     * @magentoDataFixture Magento/Store/_files/second_store.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_page/fields title,content
      */
     public function testDoesNotOverwritePageAssignedToMultipleStores(): void
     {
         $targetStoreId = $this->getFixtureStoreId();
-        $pageId = $this->createPage('deepl-source', [0]);
-        $multiPageId = $this->createPage('deepl-source', [1, $targetStoreId]);
+        $secondStoreId = (int)Bootstrap::getObjectManager()->get(StoreRepositoryInterface::class)
+            ->get('fixture_second_store')->getId();
+        $pageId = $this->createPage('deepl-source', [1]);
+        $multiPageId = $this->createPage('deepl-source', [$secondStoreId, $targetStoreId]);
 
         $this->assertTranslationRefused($pageId, $targetStoreId, 'assigned to multiple store views');
 
@@ -124,7 +140,7 @@ class CmsPageTranslatorTest extends TestCase
     public function testDryRunCreatesNothing(): void
     {
         $targetStoreId = $this->getFixtureStoreId();
-        $pageId = $this->createPage('deepl-dry', [0]);
+        $pageId = $this->createPage('deepl-dry', [1]);
 
         $translationService = $this->createMock(TranslationService::class);
         $translationService->expects($this->never())->method('translate');
