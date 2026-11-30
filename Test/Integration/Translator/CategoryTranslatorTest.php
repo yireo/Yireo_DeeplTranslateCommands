@@ -14,6 +14,7 @@ use Magento\Framework\EntityManager\MetadataPool;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Store\Api\StoreRepositoryInterface;
 use Magento\Store\Model\Store;
+use Magento\Store\Model\StoreManagerInterface;
 use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -132,6 +133,7 @@ class CategoryTranslatorTest extends TestCase
     }
 
     /**
+     * @magentoAppIsolation enabled
      * @magentoConfigFixture default/yireo_deepl_translate/category/attributes name
      */
     public function testRejectsSingleStoreMode(): void
@@ -140,6 +142,8 @@ class CategoryTranslatorTest extends TestCase
         $translationService->expects($this->never())->method('translate');
 
         $this->expectException(LocalizedException::class);
+        Bootstrap::getObjectManager()->get(StoreManagerInterface::class)->reinitStores();
+
         $this->expectExceptionMessage('multiple store views');
         $this->createTranslator($translationService)
             ->translate(self::CATEGORY_ID, 1, 'EN', 'DE', false, new BufferedOutput());
