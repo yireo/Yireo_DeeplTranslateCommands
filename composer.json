@@ -1,6 +1,6 @@
 {
     "name": "yireo/magento2-deepl-translate-commands",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "CLI commands to translate Magento 2 content (products, categories, CMS pages, CMS blocks) using the DeepL API",
     "type": "magento2-module",
     "require": {

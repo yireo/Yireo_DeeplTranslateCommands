@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 10 December 2026
+### Fixed
+- The bulk `deepl:translate:cms-pages` and `deepl:translate:cms-blocks` commands also processed store view copies instead of only CMS items assigned to All Store Views
+- Translating a CMS page whose URL is already taken in the target store view is refused before any text is sent to DeepL, with instructions on how to assign the source page instead
+- New translated CMS pages and blocks now inherit all source fields, except identifiers, store assignments, timestamps and layout update XML
+- Regional variants of the source language (like EN-GB for EN) are rejected as target language
+
 ## [1.0.0] - 27 November 2026
 ### Added
 - Console commands to translate products, categories, CMS pages and CMS blocks to another store view with DeepL (`deepl:translate:product`, `:products`, `:category`, `:categories`, `:cms-page`, `:cms-pages`, `:cms-block`, `:cms-blocks`)
