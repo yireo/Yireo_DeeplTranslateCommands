@@ -70,8 +70,8 @@
         }
     ],
     "tests": {
-        "unit": 95,
-        "integration": 69,
-        "functional": 15
+        "unit": 77,
+        "integration": 60,
+        "functional": 3
     }
 }
