@@ -44,6 +44,7 @@ class TranslateProductsCommandTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_deepl_translate/general/enabled 1
+     * @magentoConfigFixture current_store yireo_deepl_translate/general/enabled 1
      */
     public function testRejectsAdminStore(): void
     {

@@ -24,6 +24,7 @@ class CmsBlockTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_block/fields title,content
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_block/fields title,content
      */
     public function testDoesNotOverwriteBlockAssignedToMultipleStores(): void
     {
@@ -49,6 +50,7 @@ class CmsBlockTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_block/fields title,content,identifier
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_block/fields title,content,identifier
      */
     public function testCreatesSeparateBlockForTargetStore(): void
     {
@@ -81,6 +83,7 @@ class CmsBlockTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_block/fields content
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_block/fields content
      */
     public function testNewBlockKeepsSourceTitleWhenOnlyContentIsTranslated(): void
     {
@@ -105,6 +108,7 @@ class CmsBlockTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_block/fields title,content
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_block/fields title,content
      */
     public function testUpdatesExistingBlockOfTargetStore(): void
     {
@@ -130,6 +134,7 @@ class CmsBlockTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_block/fields title,content
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_block/fields title,content
      */
     public function testDoesNotOverwriteSourceBlockAssignedToTargetStore(): void
     {
@@ -148,6 +153,7 @@ class CmsBlockTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_block/fields title,content
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_block/fields title,content
      */
     public function testDryRunCreatesNothing(): void
     {

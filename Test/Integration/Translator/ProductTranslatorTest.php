@@ -27,6 +27,7 @@ class ProductTranslatorTest extends TestCase
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoDataFixture Magento/Catalog/_files/product_simple.php
      * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name,description,sku,url_key
+     * @magentoConfigFixture current_store yireo_deepl_translate/product/attributes name,description,sku,url_key
      */
     public function testOnlyTranslatedAttributesAreStoredForTargetStore(): void
     {
@@ -56,6 +57,7 @@ class ProductTranslatorTest extends TestCase
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoDataFixture Magento/Catalog/_files/product_simple.php
      * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name,description
+     * @magentoConfigFixture current_store yireo_deepl_translate/product/attributes name,description
      */
     public function testDryRunDoesNotTranslateOrSave(): void
     {
@@ -80,6 +82,7 @@ class ProductTranslatorTest extends TestCase
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoDataFixture Magento/Catalog/_files/product_simple.php
      * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name,description
+     * @magentoConfigFixture current_store yireo_deepl_translate/product/attributes name,description
      */
     public function testSkipsTranslatedAttributesUnlessForced(): void
     {
@@ -115,6 +118,7 @@ class ProductTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/product/attributes sku,url_key
+     * @magentoConfigFixture current_store yireo_deepl_translate/product/attributes sku,url_key
      */
     public function testRejectsConfigurationWithoutTranslatableAttributes(): void
     {
@@ -129,6 +133,7 @@ class ProductTranslatorTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name
+     * @magentoConfigFixture current_store yireo_deepl_translate/product/attributes name
      */
     public function testRejectsAdminStore(): void
     {
@@ -146,6 +151,7 @@ class ProductTranslatorTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name
+     * @magentoConfigFixture current_store yireo_deepl_translate/product/attributes name
      */
     public function testRejectsSingleStoreMode(): void
     {

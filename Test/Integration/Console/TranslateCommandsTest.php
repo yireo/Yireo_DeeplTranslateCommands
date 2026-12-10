@@ -66,8 +66,11 @@ class TranslateCommandsTest extends TestCase
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoDataFixture Magento/Catalog/_files/product_simple.php
      * @magentoConfigFixture default/yireo_deepl_translate/general/enabled 1
+     * @magentoConfigFixture current_store yireo_deepl_translate/general/enabled 1
      * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name,description
+     * @magentoConfigFixture current_store yireo_deepl_translate/product/attributes name,description
      * @magentoConfigFixture default/general/locale/code en_US
+     * @magentoConfigFixture admin_store general/locale/code en_US
      * @magentoConfigFixture fixturestore_store general/locale/code de_DE
      */
     public function testDryRunWorksWithoutApiKey(): void
@@ -91,8 +94,11 @@ class TranslateCommandsTest extends TestCase
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoDataFixture Magento/Catalog/_files/product_simple.php
      * @magentoConfigFixture default/yireo_deepl_translate/general/enabled 1
+     * @magentoConfigFixture current_store yireo_deepl_translate/general/enabled 1
      * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name
+     * @magentoConfigFixture current_store yireo_deepl_translate/product/attributes name
      * @magentoConfigFixture default/general/locale/code en_US
+     * @magentoConfigFixture admin_store general/locale/code en_US
      * @magentoConfigFixture fixturestore_store general/locale/code de_DE
      */
     public function testRealRunFailsWithoutApiKey(): void
@@ -112,8 +118,11 @@ class TranslateCommandsTest extends TestCase
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoDataFixture Magento/Catalog/_files/product_simple.php
      * @magentoConfigFixture default/yireo_deepl_translate/general/enabled 1
+     * @magentoConfigFixture current_store yireo_deepl_translate/general/enabled 1
      * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name,description
+     * @magentoConfigFixture current_store yireo_deepl_translate/product/attributes name,description
      * @magentoConfigFixture default/general/locale/code en_US
+     * @magentoConfigFixture admin_store general/locale/code en_US
      * @magentoConfigFixture fixturestore_store general/locale/code de_DE
      */
     public function testTranslatesProductThroughDeeplClient(): void
@@ -142,8 +151,11 @@ class TranslateCommandsTest extends TestCase
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoDataFixture Magento/Catalog/_files/product_simple.php
      * @magentoConfigFixture default/yireo_deepl_translate/general/enabled 1
+     * @magentoConfigFixture current_store yireo_deepl_translate/general/enabled 1
      * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name,description
+     * @magentoConfigFixture current_store yireo_deepl_translate/product/attributes name,description
      * @magentoConfigFixture default/general/locale/code en_US
+     * @magentoConfigFixture admin_store general/locale/code en_US
      * @magentoConfigFixture fixturestore_store general/locale/code de_DE
      */
     public function testUnsafeTranslationIsNotSaved(): void

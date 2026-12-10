@@ -30,6 +30,7 @@ class TargetStoreResolverTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/general/locale/code en_US
+     * @magentoConfigFixture admin_store general/locale/code en_US
      * @magentoConfigFixture fixturestore_store general/locale/code en_US
      */
     public function testRejectsStoreWithSameLocale(): void
@@ -42,6 +43,7 @@ class TargetStoreResolverTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/general/locale/code en_US
+     * @magentoConfigFixture admin_store general/locale/code en_US
      * @magentoConfigFixture fixturestore_store general/locale/code de_DE
      */
     public function testResolvesStoreWithOtherLocale(): void
@@ -57,6 +59,7 @@ class TargetStoreResolverTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/general/locale/code en_US
+     * @magentoConfigFixture admin_store general/locale/code en_US
      * @magentoConfigFixture fixturestore_store general/locale/code en_GB
      */
     public function testRejectsRegionalVariantOfSourceLanguage(): void
@@ -69,6 +72,7 @@ class TargetStoreResolverTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/general/locale/code pt_BR
+     * @magentoConfigFixture admin_store general/locale/code pt_BR
      * @magentoConfigFixture fixturestore_store general/locale/code pt_PT
      */
     public function testRejectsOtherPortugueseVariant(): void
@@ -81,6 +85,7 @@ class TargetStoreResolverTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/general/locale/code de_DE
+     * @magentoConfigFixture admin_store general/locale/code de_DE
      * @magentoConfigFixture fixturestore_store general/locale/code en_GB
      */
     public function testResolvesRegionalTargetOfOtherLanguage(): void
@@ -97,6 +102,7 @@ class TargetStoreResolverTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/general/locale/code en_US
+     * @magentoConfigFixture admin_store general/locale/code en_US
      * @magentoConfigFixture fixturestore_store general/locale/code xx_XX
      */
     public function testRejectsUnsupportedTargetLocale(): void

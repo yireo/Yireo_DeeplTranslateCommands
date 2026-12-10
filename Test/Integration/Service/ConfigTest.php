@@ -6,6 +6,7 @@ namespace Yireo\DeeplTranslateCommands\Test\Integration\Service;
 use Magento\Config\Model\Config\TypePool;
 use Magento\Framework\App\Config\MutableScopeConfigInterface;
 use Magento\Framework\Encryption\EncryptorInterface;
+use Magento\Store\Model\ScopeInterface;
 use Magento\TestFramework\Helper\Bootstrap;
 use PHPUnit\Framework\TestCase;
 use Yireo\DeeplTranslateCommands\Config\Config;
@@ -30,13 +31,17 @@ class ConfigTest extends TestCase
 
         $objectManager->get(MutableScopeConfigInterface::class)
             ->setValue('yireo_deepl_translate/general/api_key', $encrypted);
+        $objectManager->get(MutableScopeConfigInterface::class)
+            ->setValue('yireo_deepl_translate/general/api_key', $encrypted, ScopeInterface::SCOPE_STORE);
 
         $this->assertSame('deepl-secret', $objectManager->create(Config::class)->getApiKey());
     }
 
     /**
      * @magentoConfigFixture default/yireo_deepl_translate/product/attributes name,description
+     * @magentoConfigFixture current_store yireo_deepl_translate/product/attributes name,description
      * @magentoConfigFixture default/yireo_deepl_translate/cms_block/fields content
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_block/fields content
      */
     public function testReadsMultiselectValues(): void
     {

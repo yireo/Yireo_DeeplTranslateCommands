@@ -39,6 +39,7 @@ class CategoryTranslatorTest extends TestCase
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoDataFixture Magento/Catalog/_files/category.php
      * @magentoConfigFixture default/yireo_deepl_translate/category/attributes name,description,url_key
+     * @magentoConfigFixture current_store yireo_deepl_translate/category/attributes name,description,url_key
      */
     public function testOnlyTranslatedAttributesAreStoredForTargetStore(): void
     {
@@ -71,6 +72,7 @@ class CategoryTranslatorTest extends TestCase
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoDataFixture Magento/Catalog/_files/category.php
      * @magentoConfigFixture default/yireo_deepl_translate/category/attributes name
+     * @magentoConfigFixture current_store yireo_deepl_translate/category/attributes name
      */
     public function testDryRunDoesNotTranslateOrSave(): void
     {
@@ -90,6 +92,7 @@ class CategoryTranslatorTest extends TestCase
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoDataFixture Magento/Catalog/_files/category.php
      * @magentoConfigFixture default/yireo_deepl_translate/category/attributes name
+     * @magentoConfigFixture current_store yireo_deepl_translate/category/attributes name
      */
     public function testSkipsTranslatedAttributesUnlessForced(): void
     {
@@ -121,6 +124,7 @@ class CategoryTranslatorTest extends TestCase
 
     /**
      * @magentoConfigFixture default/yireo_deepl_translate/category/attributes name
+     * @magentoConfigFixture current_store yireo_deepl_translate/category/attributes name
      */
     public function testRejectsAdminStore(): void
     {
@@ -136,6 +140,7 @@ class CategoryTranslatorTest extends TestCase
     /**
      * @magentoAppIsolation enabled
      * @magentoConfigFixture default/yireo_deepl_translate/category/attributes name
+     * @magentoConfigFixture current_store yireo_deepl_translate/category/attributes name
      */
     public function testRejectsSingleStoreMode(): void
     {
@@ -153,6 +158,7 @@ class CategoryTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/category/attributes url_key,url_path
+     * @magentoConfigFixture current_store yireo_deepl_translate/category/attributes url_key,url_path
      */
     public function testRejectsConfigurationWithoutTranslatableAttributes(): void
     {

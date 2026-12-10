@@ -5,6 +5,7 @@ namespace Yireo\DeeplTranslateCommands\Config;
 
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Encryption\EncryptorInterface;
+use Magento\Store\Model\ScopeInterface;
 
 class Config
 {
@@ -23,12 +24,12 @@ class Config
 
     public function isEnabled(): bool
     {
-        return $this->scopeConfig->isSetFlag(self::XML_PATH_ENABLED);
+        return $this->scopeConfig->isSetFlag(self::XML_PATH_ENABLED, ScopeInterface::SCOPE_STORE);
     }
 
     public function getApiKey(): string
     {
-        $value = (string)$this->scopeConfig->getValue(self::XML_PATH_API_KEY);
+        $value = (string)$this->scopeConfig->getValue(self::XML_PATH_API_KEY, ScopeInterface::SCOPE_STORE);
         if (empty($value)) {
             return '';
         }
@@ -58,7 +59,7 @@ class Config
 
     private function getMultiselectValues(string $path): array
     {
-        $value = (string)$this->scopeConfig->getValue($path);
+        $value = (string)$this->scopeConfig->getValue($path, ScopeInterface::SCOPE_STORE);
         if (empty($value)) {
             return [];
         }

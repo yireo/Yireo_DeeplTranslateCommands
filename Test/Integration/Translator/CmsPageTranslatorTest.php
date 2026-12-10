@@ -24,6 +24,7 @@ class CmsPageTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_page/fields title,content
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_page/fields title,content
      */
     public function testCreatesSeparatePageWithAllSourceFields(): void
     {
@@ -60,6 +61,7 @@ class CmsPageTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_page/fields title,content
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_page/fields title,content
      */
     public function testRefusesSourcePageOfAllStoreViewsBeforeTranslating(): void
     {
@@ -73,6 +75,7 @@ class CmsPageTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_page/fields title,content
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_page/fields title,content
      */
     public function testUpdatesOnlyTranslatedFieldsOfExistingStorePage(): void
     {
@@ -104,6 +107,7 @@ class CmsPageTranslatorTest extends TestCase
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoDataFixture Magento/Store/_files/second_store.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_page/fields title,content
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_page/fields title,content
      */
     public function testDoesNotOverwritePageAssignedToMultipleStores(): void
     {
@@ -122,6 +126,7 @@ class CmsPageTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_page/fields title,content
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_page/fields title,content
      */
     public function testDoesNotOverwriteSourcePageAssignedToTargetStore(): void
     {
@@ -136,6 +141,7 @@ class CmsPageTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_page/fields title,content
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_page/fields title,content
      */
     public function testDryRunCreatesNothing(): void
     {
@@ -155,6 +161,7 @@ class CmsPageTranslatorTest extends TestCase
     /**
      * @magentoDataFixture Magento/Store/_files/core_fixturestore.php
      * @magentoConfigFixture default/yireo_deepl_translate/cms_page/fields identifier,custom_theme
+     * @magentoConfigFixture current_store yireo_deepl_translate/cms_page/fields identifier,custom_theme
      */
     public function testRejectsConfigurationWithoutTranslatableFields(): void
     {

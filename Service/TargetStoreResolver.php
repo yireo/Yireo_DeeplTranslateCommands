@@ -44,7 +44,11 @@ class TargetStoreResolver
             throw new LocalizedException(__('Store view "%1" is not active.', $storeCode));
         }
 
-        $sourceLocale = (string)$this->scopeConfig->getValue(self::XML_PATH_LOCALE);
+        $sourceLocale = (string)$this->scopeConfig->getValue(
+            self::XML_PATH_LOCALE,
+            ScopeInterface::SCOPE_STORE,
+            Store::DEFAULT_STORE_ID
+        );
         $targetLocale = (string)$this->scopeConfig->getValue(
             self::XML_PATH_LOCALE,
             ScopeInterface::SCOPE_STORES,
